@@ -4,6 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
 <title>九九乘法挑戰賽</title>
+<!-- 加到手機桌面用：圖示由 tools/make-icons.js 產生 -->
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#FF8C00">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 :root{--orange:#FF8C00;--blue:#1E90FF;--bg:#FFFDF0;--green:#28C828;--red:#EE3333;--gold:#FFD700}
@@ -195,6 +201,10 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);min-height
   <div class="badge-sec" style="margin-top:12px">
     <h2>🏅 我的獎章</h2>
     <div class="badge-grid" id="badge-grid"></div>
+  </div>
+  <div id="save-helper-area" style="margin-top:12px;text-align:center"></div>
+  <div style="margin-top:8px;text-align:center">
+    <button onclick="showPage('backup')" style="background:none;border:none;font-size:0.85rem;color:#888;cursor:pointer;text-decoration:underline">💾 備份與還原存檔</button>
   </div>
 </div>
 
@@ -401,6 +411,74 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);min-height
     <div class="modal-story">離開後進度不會保存喔！</div>
     <button class="btn btn-orange" onclick="closeModal('leave-modal')">繼續玩！</button>
     <button class="btn btn-grey" onclick="leaveGame()">離開</button>
+  </div>
+</div>
+
+<!-- PAGE: 備份與還原 -->
+<div id="pg-backup" class="page" style="padding-top:60px">
+  <div class="hdr">
+    <button onclick="goHome()" style="align-self:flex-start;background:none;border:none;font-size:0.95rem;color:#D94600;font-weight:700;cursor:pointer">← 回首頁</button>
+    <div class="page-title" style="font-size:1.6rem">💾 備份與還原存檔</div>
+  </div>
+
+  <!-- 一鍵備份（建議） -->
+  <div style="background:#E8F5E9;border-radius:16px;padding:14px;margin-bottom:14px">
+    <div style="font-size:14px;font-weight:900;color:#2E7D32;margin-bottom:8px">📤 一鍵備份到 LINE（建議）</div>
+    <div style="font-size:13px;color:#666;margin-bottom:10px;line-height:1.6">
+      按下去會打開手機的分享選單，選 LINE，傳給自己（例如「Keep 備忘錄」）就保存好了。
+      會備份<b>全部玩家</b>。電腦上會直接下載一個備份檔。
+    </div>
+    <button onclick="shareBackup()"
+      style="background:#2E7D32;color:white;border:none;border-radius:12px;padding:12px;
+             font-size:15px;font-weight:900;width:100%;cursor:pointer;font-family:inherit;margin-bottom:8px">
+      📤 備份全部玩家到 LINE
+    </button>
+    <div id="backup-share-msg" style="font-size:13px;color:#2E7D32;text-align:center;min-height:18px"></div>
+    <div style="font-size:12px;color:#888;text-align:center;margin-top:4px">
+      上次備份：<span id="backup-last-text">還沒備份過</span>
+    </div>
+  </div>
+
+  <!-- 備份提醒設定 -->
+  <div style="background:#FFF8E1;border-radius:16px;padding:14px;margin-bottom:14px">
+    <div style="font-size:14px;font-weight:900;color:#F57F17;margin-bottom:8px">⏰ 備份提醒設定</div>
+    <div style="font-size:13px;color:#666;margin-bottom:10px">首頁有進度、超過幾天沒備份時，會出現提醒：</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button onclick="setBackupRemindDays(3)" id="remind-btn-3"
+        style="flex:1;min-width:60px;border:2px solid #F57F17;border-radius:10px;padding:8px 4px;font-size:13px;font-weight:900;cursor:pointer;font-family:inherit">3 天</button>
+      <button onclick="setBackupRemindDays(7)" id="remind-btn-7"
+        style="flex:1;min-width:60px;border:2px solid #F57F17;border-radius:10px;padding:8px 4px;font-size:13px;font-weight:900;cursor:pointer;font-family:inherit">7 天</button>
+      <button onclick="setBackupRemindDays(14)" id="remind-btn-14"
+        style="flex:1;min-width:60px;border:2px solid #F57F17;border-radius:10px;padding:8px 4px;font-size:13px;font-weight:900;cursor:pointer;font-family:inherit">14 天</button>
+      <button onclick="setBackupRemindDays(0)" id="remind-btn-0"
+        style="flex:1;min-width:60px;border:2px solid #F57F17;border-radius:10px;padding:8px 4px;font-size:13px;font-weight:900;cursor:pointer;font-family:inherit">不提醒</button>
+    </div>
+  </div>
+
+  <!-- 從備份還原 -->
+  <div style="background:#FBE9E7;border-radius:16px;padding:14px;margin-bottom:14px">
+    <div style="font-size:14px;font-weight:900;color:#BF360C;margin-bottom:8px">📂 從備份檔還原</div>
+    <div style="font-size:13px;color:#666;margin-bottom:10px;line-height:1.6">
+      ⚠️ 還原後，目前的全部進度會被備份檔的內容取代，無法還原。
+    </div>
+    <label style="display:block;background:#E65100;color:white;border-radius:12px;padding:12px;text-align:center;
+                  font-size:15px;font-weight:900;cursor:pointer">
+      📂 選擇備份檔
+      <input type="file" accept=".txt,text/plain" onchange="restoreFromFile(this)" style="display:none">
+    </label>
+  </div>
+
+  <!-- 安裝到桌面 -->
+  <div id="install-area" style="background:#E3F2FD;border-radius:16px;padding:14px">
+    <div style="font-size:14px;font-weight:900;color:#1565C0;margin-bottom:8px">📲 把遊戲放到手機桌面</div>
+    <div style="font-size:13px;color:#666;margin-bottom:10px;line-height:1.6">
+      放到桌面後點圖示就能玩，像 App 一樣。存檔比較不會被瀏覽器自動清除。
+    </div>
+    <button onclick="showInstallGuide()"
+      style="background:#1565C0;color:white;border:none;border-radius:12px;padding:12px;
+             font-size:15px;font-weight:900;width:100%;cursor:pointer;font-family:inherit">
+      📲 安裝到手機桌面
+    </button>
   </div>
 </div>
 
@@ -632,6 +710,13 @@ function showPage(id){
     nav.style.display='flex';
     homeBtn.style.display='';
   }
+  if(id==='backup'){
+    const t=document.getElementById('backup-last-text');
+    if(t) t.textContent=_lastBackupText();
+    _updateRemindButtons();
+    const ia=document.getElementById('install-area');
+    if(ia) ia.style.display=_isStandaloneApp()?'none':'block';
+  }
 }
 
 function homeFromGame(){
@@ -836,6 +921,7 @@ function goHome(){
   if(!currentPlayer){goPlayers();return;}
   renderHome();
   showPage('home');
+  renderSaveHelpers();
 }
 
 function enterLevel(n){
@@ -1266,6 +1352,238 @@ window.addEventListener('popstate',()=>{
 function leaveGame(){
   closeModal('leave-modal');
   goHome();
+}
+
+// ===================================================
+// 存檔保護（2026-12-03 新增）
+// 1. 請瀏覽器把資料標成「不要自動清除」
+// 2. 首頁提示「把遊戲放到手機桌面」
+// 3. 一鍵備份到 LINE（傳一個存檔檔案）＋每隔幾天提醒
+// ===================================================
+const BACKUP_REMIND_DAYS_DEFAULT = 7;
+const DAY_MS = 24 * 60 * 60 * 1000;
+const LS_LAST_BACKUP   = '99chill_lastBackup';
+const LS_REMIND_DAYS   = '99chill_backupRemindDays';
+const LS_REMIND_SNOOZE = '99chill_backupSnoozeUntil';
+
+let _persistAsked = false;
+function _requestPersistentStorage() {
+  if (_persistAsked) return;
+  _persistAsked = true;
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch(e) {}
+}
+
+function _isStandaloneApp() {
+  try { return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true; } catch(e) { return false; }
+}
+
+let _installPromptEvent = null;
+window.addEventListener('beforeinstallprompt', function(e) {
+  e.preventDefault();
+  _installPromptEvent = e;
+  renderSaveHelpers();
+});
+
+function _getRemindDays() {
+  const v = localStorage.getItem(LS_REMIND_DAYS);
+  return v === null ? BACKUP_REMIND_DAYS_DEFAULT : Number(v);
+}
+
+function _isBackupDue() {
+  const list = getPlayerList();
+  const hasProgress = list.some(n => {
+    try { const d = JSON.parse(localStorage.getItem('99chill_p_' + n) || '{}'); return (d.completedLevels || []).length > 0 || d.coins > 0; } catch(e) { return false; }
+  });
+  const days = _getRemindDays();
+  if (!hasProgress || !days) return false;
+  const snooze = Number(localStorage.getItem(LS_REMIND_SNOOZE) || 0);
+  if (Date.now() < snooze) return false;
+  const last = Number(localStorage.getItem(LS_LAST_BACKUP) || 0);
+  return Date.now() - last >= days * DAY_MS;
+}
+
+function _lastBackupText() {
+  const last = Number(localStorage.getItem(LS_LAST_BACKUP) || 0);
+  if (!last) return '還沒備份過';
+  const days = Math.floor((Date.now() - last) / DAY_MS);
+  const d = new Date(last).toLocaleDateString('zh-TW', { month: 'numeric', day: 'numeric' });
+  return days === 0 ? `今天（${d}）` : `${days} 天前（${d}）`;
+}
+
+// 首頁：備份提醒＋放到桌面的按鈕
+function renderSaveHelpers() {
+  _requestPersistentStorage();
+  const area = document.getElementById('save-helper-area');
+  if (!area) return;
+  let html = '';
+  if (_isBackupDue()) {
+    const last = Number(localStorage.getItem(LS_LAST_BACKUP) || 0);
+    const msg = last ? `已經 ${Math.floor((Date.now() - last) / DAY_MS)} 天沒備份存檔了` : '還沒備份過存檔';
+    html += `<div style="background:#F3E5F5;border:2px solid #CE93D8;border-radius:16px;padding:12px;text-align:center">
+      <div style="font-size:14px;font-weight:900;color:#7B1FA2;margin-bottom:8px">💾 ${msg}，要傳到 LINE 保管嗎？</div>
+      <div style="display:flex;gap:8px">
+        <button onclick="shareBackup()" style="flex:2;background:#7B1FA2;color:white;border:none;border-radius:12px;
+          padding:10px;font-size:14px;font-weight:900;font-family:inherit;cursor:pointer">📤 備份到 LINE</button>
+        <button onclick="snoozeBackupReminder()" style="flex:1;background:#eee;color:#666;border:none;border-radius:12px;
+          padding:10px;font-size:13px;font-weight:900;font-family:inherit;cursor:pointer">明天再說</button>
+      </div>
+    </div>`;
+  }
+  if (!_isStandaloneApp()) {
+    html += `<button onclick="showInstallGuide()" style="margin-top:8px;background:#E3F2FD;border:2px solid #64B5F6;
+      color:#1565C0;border-radius:20px;padding:8px 16px;font-size:14px;font-weight:900;font-family:inherit;cursor:pointer">
+      📲 把遊戲放到手機桌面（存檔更安全）</button>`;
+  }
+  area.innerHTML = html;
+  // 備份頁的提醒天數按鈕高亮
+  _updateRemindButtons();
+}
+
+function _updateRemindButtons() {
+  const days = _getRemindDays();
+  [3, 7, 14, 0].forEach(d => {
+    const btn = document.getElementById('remind-btn-' + d);
+    if (!btn) return;
+    btn.style.background = d === days ? '#F57F17' : 'white';
+    btn.style.color = d === days ? 'white' : '#333';
+  });
+}
+
+function snoozeBackupReminder() {
+  localStorage.setItem(LS_REMIND_SNOOZE, String(Date.now() + DAY_MS));
+  renderSaveHelpers();
+}
+
+function setBackupRemindDays(v) {
+  localStorage.setItem(LS_REMIND_DAYS, String(Number(v)));
+  renderSaveHelpers();
+}
+
+function _showHelperDialog(innerHtml) {
+  _closeHelperDialog();
+  const overlay = document.createElement('div');
+  overlay.id = 'save-helper-dialog';
+  overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.72);z-index:10001;display:flex;' +
+    'align-items:flex-start;justify-content:center;padding:20px;overflow-y:auto';
+  overlay.innerHTML = `<div style="background:white;border-radius:24px;padding:22px;max-width:420px;width:100%;margin-top:20px">
+    ${innerHtml}
+    <button onclick="_closeHelperDialog()" style="margin-top:14px;width:100%;background:#eee;color:#555;border:none;
+      border-radius:14px;padding:12px;font-size:15px;font-weight:900;font-family:inherit;cursor:pointer">知道了</button>
+  </div>`;
+  document.body.appendChild(overlay);
+}
+function _closeHelperDialog() {
+  const el = document.getElementById('save-helper-dialog');
+  if (el) el.remove();
+}
+
+function showInstallGuide() {
+  if (_installPromptEvent) {
+    const ev = _installPromptEvent;
+    _installPromptEvent = null;
+    ev.prompt();
+    ev.userChoice.finally(() => renderSaveHelpers());
+    return;
+  }
+  const step = 'font-size:14px;color:#444;line-height:1.8;margin-bottom:12px';
+  _showHelperDialog(`
+    <div style="font-size:18px;font-weight:900;color:#1565C0;margin-bottom:6px">📲 把遊戲放到手機桌面</div>
+    <div style="font-size:13px;color:#666;margin-bottom:14px;line-height:1.6">
+      放到桌面後，點桌面上的圖示就能玩，像一個 App。<br>
+      存檔比較不會被瀏覽器清掉，也不會因為關掉瀏覽器而找不到遊戲。
+    </div>
+    <div style="font-weight:900;color:#333;margin-bottom:4px">🍎 iPhone／iPad</div>
+    <div style="${step}">
+      1. 用 <b>Safari</b> 打開這個網頁（從 LINE 點進來的，要先改用 Safari 打開）<br>
+      2. 按畫面下方的「分享」按鈕（方框加向上箭頭）<br>
+      3. 往下滑，選「加入主畫面」→ 按「新增」
+    </div>
+    <div style="font-weight:900;color:#333;margin-bottom:4px">🤖 Android</div>
+    <div style="${step}">
+      1. 先用 <b>完整的 Chrome</b> 打開這個網頁（不是 LINE 的小視窗）<br>
+      2. 按右上角「⋮」<br>
+      3. 選「加到主畫面」或「安裝應用程式」
+    </div>
+    <div style="background:#FFF3E0;border-radius:12px;padding:10px;font-size:13px;color:#BF360C;line-height:1.7">
+      ⚠️ <b>已經有玩家進度的話</b>：iPhone 的桌面圖示跟 Safari 的存檔是分開的。<br>
+      請先在 Safari 這裡按「💾 備份與還原存檔 → 📤 備份到 LINE」，
+      再從桌面圖示打開遊戲，到同一頁用「📂 從備份檔還原」搬過去。
+    </div>`);
+}
+
+function _buildFullSaveCode() {
+  const list = getPlayerList();
+  const players = {};
+  list.forEach(n => {
+    try { const d = localStorage.getItem('99chill_p_' + n); if (d) players[n] = JSON.parse(d); } catch(e) {}
+  });
+  return 'v1:' + btoa(unescape(encodeURIComponent(JSON.stringify({ v: 1, ts: Date.now(), list, players }))));
+}
+
+// 一鍵備份：手機打開分享選單（選 LINE）；電腦直接下載
+async function shareBackup() {
+  let file, fileName;
+  try {
+    const d = new Date();
+    const stamp = d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
+    fileName = `99chill-save-${stamp}.txt`;
+    file = new File([_buildFullSaveCode()], fileName, { type: 'text/plain' });
+  } catch(e) { alert('備份失敗：' + e.message); return; }
+  try {
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file], title: '九九乘法挑戰賽存檔' });
+      _markBackedUp('✅ 備份檔已送出！');
+      return;
+    }
+  } catch(e) {
+    if (e && e.name === 'AbortError') return;
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(file);
+  a.download = fileName;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  _markBackedUp('✅ 已下載備份檔，可以把它傳到 LINE 保管');
+}
+
+function _markBackedUp(msg) {
+  localStorage.setItem(LS_LAST_BACKUP, String(Date.now()));
+  localStorage.removeItem(LS_REMIND_SNOOZE);
+  renderSaveHelpers();
+  const status = document.getElementById('backup-last-text');
+  if (status) status.textContent = _lastBackupText();
+  const m = document.getElementById('backup-share-msg');
+  if (m) m.textContent = msg;
+  else alert(msg);
+}
+
+// 從備份檔還原：讀取 txt 內容，解析後還原全部玩家資料
+function restoreFromFile(input) {
+  const file = input.files && input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function() {
+    const code = String(reader.result || '').trim();
+    input.value = '';
+    if (!code.startsWith('v1:')) { alert('備份檔格式不正確，請確認檔案是從這個遊戲匯出的。'); return; }
+    if (!confirm('確定要還原備份嗎？目前的全部進度會被取代，無法復原。')) return;
+    try {
+      const json = JSON.parse(decodeURIComponent(escape(atob(code.slice(3)))));
+      if (!json.list || !json.players) throw new Error('格式錯誤');
+      // 還原所有玩家
+      localStorage.setItem('99chill_list', JSON.stringify(json.list));
+      json.list.forEach(n => {
+        if (json.players[n]) localStorage.setItem('99chill_p_' + n, JSON.stringify(json.players[n]));
+      });
+      // 重新載入目前玩家（若存在）
+      if (currentPlayer && json.players[currentPlayer]) loadPlayer(currentPlayer);
+      renderPlayers();
+      alert('✅ 還原成功！');
+    } catch(e) { alert('還原失敗：' + e.message); }
+  };
+  reader.readAsText(file);
 }
 
 // ── INIT ──────────────────────────────────
